@@ -1,0 +1,51 @@
+# ── Netlify Deployment Configuration ─────────────────────────────────────────
+# This file tells Netlify how to build and serve this SPA.
+# Commit this file to your repository.
+#
+# Deploy steps:
+#   1. Push code to GitHub/GitLab
+#   2. Connect repo to Netlify (netlify.com → New site from Git)
+#   3. Netlify auto-detects this file and uses the settings below
+#   4. Set environment variables in: Netlify Dashboard → Site → Environment variables
+
+[build]
+  # Command Netlify runs to build the project
+  command = "npm run build"
+
+  # Folder Netlify serves after build (Vite outputs to dist/)
+  publish = "dist"
+
+  # Node version
+  environment = { NODE_VERSION = "18" }
+
+# ── SPA Redirect Rule ─────────────────────────────────────────────────────────
+# CRITICAL for React Router: Without this, refreshing on /products/5
+# returns a 404 because Netlify looks for a physical file at that path.
+# This rule rewrites ALL requests back to index.html so React Router handles routing.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+# ── Security Headers ──────────────────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    Permissions-Policy     = "camera=(), microphone=(), geolocation=()"
+
+# ── Cache Control for Static Assets ──────────────────────────────────────────
+# Hashed assets (JS/CSS with [hash] in filename) can be cached forever
+# because any content change produces a new hash → new filename.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# ── HTML: no cache (always fetch fresh) ──────────────────────────────────────
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
