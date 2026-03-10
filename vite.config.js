@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
+    base: "/Packaging-and-Deployment-of-SPA-with-Forms-/", //YourRepoName
     plugins: [
       react(), // Enables JSX, Fast Refresh, and React-specific optimisations
     ],
